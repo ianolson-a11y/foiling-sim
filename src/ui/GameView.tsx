@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import type { WheelEvent } from 'react';
-import type { RaceSetup, Race } from '../sim/race';
-import { createRace, stepRace, SIM_DT } from '../sim/race';
+import type { RaceSetup, Race, Standing } from '../sim/race';
+import { createRace, stepRace, raceOver, standings, SIM_DT } from '../sim/race';
 import { draw, createTrail, updateTrail } from '../render/canvas';
-import type { Camera } from '../render/canvas';
+import type { Camera, Trail } from '../render/canvas';
 import { createControls, toBoatInput, KEYMAP } from './input';
 import { hudModel } from './hudModel';
 import type { HudModel } from './hudModel';
 import { fmtClock } from './hudModel';
-import { Hud } from './Hud';
+import { Hud, Standings } from './Hud';
+import { SKILLS } from '../sim/bot';
 import { TouchControls } from './TouchControls';
 
 const MAX_STEPS_PER_FRAME = 12;
@@ -24,11 +25,15 @@ export function GameView({ setup, onExit }: { setup: RaceSetup; onExit: () => vo
   const [paused, setPaused] = useState(false);
   const [debug, setDebug] = useState(false);
   const [runId, setRunId] = useState(0);
+  const [table, setTable] = useState<Standing[]>([]);
+  const [over, setOver] = useState(false);
 
   // Build the race after first paint so the "computing polar" note shows.
   useEffect(() => {
     raceRef.current = null;
     setHud(null);
+    setTable([]);
+    setOver(false);
     const id = setTimeout(() => {
       raceRef.current = createRace(setup);
     }, 30);
@@ -38,7 +43,7 @@ export function GameView({ setup, onExit }: { setup: RaceSetup; onExit: () => vo
   useEffect(() => {
     const canvas = canvasRef.current!;
     const ctx = canvas.getContext('2d')!;
-    const trail = createTrail();
+    let trails: Trail[] = [];
     let raf = 0;
     let last = performance.now();
     let acc = 0;
@@ -58,7 +63,8 @@ export function GameView({ setup, onExit }: { setup: RaceSetup; onExit: () => vo
       const dt = Math.min(0.25, (now - last) / 1000);
       last = now;
       if (race) {
-        if (!pausedRef.current && race.state.phase !== 'finished') {
+        if (trails.length !== race.rivals.length + 1) trails = [race.state, ...race.rivals].map(() => createTrail());
+        if (!pausedRef.current && !raceOver(race)) {
           acc += dt;
           let n = 0;
           while (acc >= SIM_DT && n < MAX_STEPS_PER_FRAME) {
@@ -68,11 +74,14 @@ export function GameView({ setup, onExit }: { setup: RaceSetup; onExit: () => vo
           }
           if (n === MAX_STEPS_PER_FRAME) acc = 0; // fell behind: drop time rather than spiral
         }
-        updateTrail(trail, race);
-        draw(ctx, race, camRef.current, trail, now / 1000);
+        updateTrail(trails[0]!, race.state);
+        race.rivals.forEach((r, i) => updateTrail(trails[i + 1]!, r.state));
+        draw(ctx, race, camRef.current, trails, now / 1000);
         if (now - lastHud > HUD_INTERVAL_MS) {
           lastHud = now;
           setHud(hudModel(race, controls.autoTrim));
+          setTable(standings(race).map((x) => ({ ...x })));
+          setOver(raceOver(race));
         }
       }
       raf = requestAnimationFrame(frame);
@@ -138,7 +147,7 @@ export function GameView({ setup, onExit }: { setup: RaceSetup; onExit: () => vo
     <div className="game" onWheel={onWheel}>
       <canvas ref={canvasRef} className="view" />
       {!hud && <div className="loading">Computing the polar for {setup.twsKn} kn…</div>}
-      {hud && <Hud m={hud} debug={debug} paused={paused} />}
+      {hud && <Hud m={hud} debug={debug} paused={paused} place={placeText(table)} />}
       <div className="topbar">
         <button onClick={onExit}>Menu</button>
         <button onClick={() => setRunId((r) => r + 1)}>Restart</button>
@@ -158,12 +167,22 @@ export function GameView({ setup, onExit }: { setup: RaceSetup; onExit: () => vo
         onToggleTrim={() => (controls.autoTrim = !controls.autoTrim)}
         onManual={() => (controls.autoTrim = false)}
       />
-      {hud?.phase === 'finished' && hud.finishTime !== null && (
+      {table.length > 1 && !over && <Standings rows={table} compact />}
+      {hud && (over || (hud.phase === 'finished' && hud.finishTime !== null)) && (
         <div className="panel finish">
-          <h2>Finished</h2>
-          <p className="big">{fmtClock(hud.finishTime)}</p>
-          <p>Foiling {hud.foilingPct.toFixed(0)}% of the race</p>
-          <p className="dim">Seed {setup.seed} · {setup.twsKn} kn</p>
+          <h2>{over ? 'Results' : 'Finished'}</h2>
+          {hud.finishTime !== null ? (
+            <p className="big">{fmtClock(hud.finishTime)}</p>
+          ) : (
+            <p className="big">DNF</p>
+          )}
+          {hud.finishTime !== null && <p>Foiling {hud.foilingPct.toFixed(0)}% of the race</p>}
+          {table.length > 1 && <Standings rows={table} />}
+          {!over && <p className="dim small">Waiting for the fleet to finish…</p>}
+          <p className="dim">
+            Seed {setup.seed} · {setup.twsKn} kn
+            {setup.fleet && setup.fleet.count > 0 && ` · ${setup.fleet.count} ${SKILLS[setup.fleet.skill].label.toLowerCase()} rival${setup.fleet.count > 1 ? 's' : ''}`}
+          </p>
           <div className="buttons">
             <button onClick={() => setRunId((r) => r + 1)}>Race again</button>
             <button onClick={onExit}>Menu</button>
@@ -172,4 +191,18 @@ export function GameView({ setup, onExit }: { setup: RaceSetup; onExit: () => vo
       )}
     </div>
   );
+}
+
+function ordinal(n: number): string {
+  const v = n % 100;
+  const suf = v >= 11 && v <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th');
+  return `${n}${suf}`;
+}
+
+function placeText(table: Standing[]): string | undefined {
+  if (table.length < 2) return undefined;
+  const i = table.findIndex((r) => r.id === 0);
+  const me = table[i]!;
+  if (me.status === 'prestart' || me.status === 'dnf') return undefined;
+  return `${ordinal(i + 1)} of ${table.length}`;
 }

@@ -1,7 +1,8 @@
+import type { Standing } from '../sim/race';
 import type { HudModel } from './hudModel';
 import { fmtClock } from './hudModel';
 
-export function Hud({ m, debug, paused }: { m: HudModel; debug: boolean; paused: boolean }) {
+export function Hud({ m, debug, paused, place }: { m: HudModel; debug: boolean; paused: boolean; place?: string }) {
   const ridePct = Math.max(0, Math.min(1, m.rideHeight / m.rideMax));
   const targetPct = Math.max(0, Math.min(1, m.rideTarget / m.rideMax));
   const perf = m.targetKn > 0 ? Math.round((100 * m.bspKn) / m.targetKn) : 0;
@@ -13,6 +14,7 @@ export function Hud({ m, debug, paused }: { m: HudModel; debug: boolean; paused:
           {m.next}
           {m.phase !== 'finished' && <span className="dim"> · {Math.round(m.nextDistM)} m</span>}
         </div>
+        {place && <div className="place">{place}</div>}
         {m.ocs && <div className="flag warn">OCS: return below the line</div>}
         {m.outOfBounds && <div className="flag warn">Outside the course area</div>}
         {paused && <div className="flag">Paused</div>}
@@ -102,5 +104,32 @@ export function Hud({ m, debug, paused }: { m: HudModel; debug: boolean; paused:
         </div>
       )}
     </>
+  );
+}
+
+/** Fleet order: compact live list in the corner, or the full results table in the finish panel. */
+export function Standings({ rows, compact = false }: { rows: Standing[]; compact?: boolean }) {
+  const winner = rows.find((r) => r.status === 'finished')?.state.finishTime ?? null;
+  const detail = (r: Standing): string => {
+    if (r.status === 'dnf') return 'DNF';
+    if (r.status === 'finished') {
+      const t = r.state.finishTime!;
+      return winner !== null && t > winner ? `+${(t - winner).toFixed(1)} s` : fmtClock(t);
+    }
+    if (r.status === 'prestart') return r.state.ocs ? 'OCS' : 'not started';
+    return r.state.leg === 0 ? 'beat' : 'run';
+  };
+  return (
+    <div className={compact ? 'hud hud-standings' : 'standings'}>
+      {compact && <div className="dim">Fleet</div>}
+      {rows.map((r, i) => (
+        <div className={`row ${r.id === 0 ? 'me' : ''}`} key={r.id}>
+          <span>
+            <b>{i + 1}</b> <i className="dot" style={{ background: r.color }} /> {r.name}
+          </span>
+          <span className="dim">{detail(r)}</span>
+        </div>
+      ))}
+    </div>
   );
 }

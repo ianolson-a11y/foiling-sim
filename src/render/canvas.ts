@@ -2,7 +2,8 @@
  * Top-down Canvas 2D renderer. Reads race state only; never writes to it.
  * Screen up = upwind, the usual tactical view.
  */
-import type { Race } from '../sim/race';
+import type { Race, RaceState } from '../sim/race';
+import { PLAYER_COLOR } from '../sim/race';
 import type { Vec } from '../sim/course';
 import { DEG, wrapPi } from '../sim/units';
 
@@ -25,8 +26,7 @@ export function createTrail(): Trail {
   return { points: [], lastTick: -1 };
 }
 
-export function updateTrail(trail: Trail, race: Race): void {
-  const s = race.state;
+export function updateTrail(trail: Trail, s: RaceState): void {
   if (s.tick < trail.lastTick) {
     trail.points = [];
   }
@@ -55,7 +55,11 @@ const COLORS = {
   shadow: 'rgba(0,0,0,0.35)',
 };
 
-export function draw(ctx: CanvasRenderingContext2D, race: Race, cam: Camera, trail: Trail, wallTime: number): void {
+/**
+ * Draw one frame. trails[0] is the player's, trails[i] the trail of race.rivals[i - 1].
+ */
+export function draw(ctx: CanvasRenderingContext2D, race: Race, cam: Camera, trails: Trail[], wallTime: number): void {
+  const trail = trails[0]!;
   const { width, height } = ctx.canvas;
   const dpr = window.devicePixelRatio || 1;
   const W = width / dpr;
@@ -199,6 +203,26 @@ export function draw(ctx: CanvasRenderingContext2D, race: Race, cam: Camera, tra
   ctx.lineTo(ah.x + 6, ah.y - 4);
   ctx.stroke();
 
+  // Rivals' wakes: thin, in their own colour.
+  ctx.lineWidth = 1.2;
+  race.rivals.forEach((r, i) => {
+    const tr = trails[i + 1];
+    if (!tr || tr.points.length < 2) return;
+    ctx.strokeStyle = r.color;
+    ctx.globalAlpha = 0.45;
+    ctx.beginPath();
+    const n = tr.points.length;
+    const from = Math.max(0, n - 200); // last ~20 s
+    const p0 = toS(tr.points[from]!);
+    ctx.moveTo(p0.x, p0.y);
+    for (let k = from + 1; k < n; k++) {
+      const q = toS(tr.points[k]!);
+      ctx.lineTo(q.x, q.y);
+    }
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  });
+
   // Trail, coloured by flight: blue foiling, orange in the water.
   ctx.lineWidth = 2;
   for (let i = 1; i < trail.points.length; i++) {
@@ -213,7 +237,15 @@ export function draw(ctx: CanvasRenderingContext2D, race: Race, cam: Camera, tra
     ctx.stroke();
   }
 
-  drawBoat(ctx, race, toS(s.pos), scale);
+  for (const r of race.rivals) {
+    const rp = toS(r.state.pos);
+    if (rp.x < -60 || rp.x > W + 60 || rp.y < -60 || rp.y > H + 60) continue;
+    drawBoat(ctx, race, r.state, rp, scale, r.color);
+    drawLabel(ctx, rp, r.name, r.color, Math.max(cls(race) * scale, 26));
+  }
+  drawBoat(ctx, race, s, toS(s.pos), scale, PLAYER_COLOR);
+  if (race.rivals.length) drawLabel(ctx, toS(s.pos), 'You', PLAYER_COLOR, Math.max(cls(race) * scale, 26));
+  if (!cam.overview) drawOffscreen(ctx, race, toS, W, H);
 
   if (!cam.overview && W >= 700) drawMinimap(ctx, race, trail, W);
 }
@@ -229,8 +261,50 @@ function drawBuoy(ctx: CanvasRenderingContext2D, p: Vec, color: string, r: numbe
   ctx.fill();
 }
 
-function drawBoat(ctx: CanvasRenderingContext2D, race: Race, p: Vec, scale: number): void {
-  const s = race.state;
+function cls(race: Race): number {
+  return race.setup.cls.hull.lengthM;
+}
+
+function drawLabel(ctx: CanvasRenderingContext2D, p: Vec, text: string, color: string, boatPx: number): void {
+  ctx.font = '600 12px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'bottom';
+  const y = p.y - boatPx * 0.75 - 4;
+  ctx.fillStyle = 'rgba(0,0,0,0.55)';
+  const w = ctx.measureText(text).width + 8;
+  ctx.fillRect(p.x - w / 2, y - 15, w, 16);
+  ctx.fillStyle = color;
+  ctx.fillText(text, p.x, y);
+}
+
+/** Arrows at the screen edge pointing to rivals out of view. */
+function drawOffscreen(ctx: CanvasRenderingContext2D, race: Race, toS: (p: Vec) => Vec, W: number, H: number): void {
+  const m = 18;
+  for (const r of race.rivals) {
+    const p = toS(r.state.pos);
+    if (p.x >= 0 && p.x <= W && p.y >= 0 && p.y <= H) continue;
+    const dx = p.x - W / 2;
+    const dy = p.y - H / 2;
+    const k = Math.min((W / 2 - m) / Math.abs(dx || 1e-6), (H / 2 - m) / Math.abs(dy || 1e-6));
+    const ex = W / 2 + dx * k;
+    const ey = H / 2 + dy * k;
+    const a = Math.atan2(dy, dx);
+    ctx.save();
+    ctx.translate(ex, ey);
+    ctx.rotate(a);
+    ctx.fillStyle = r.color;
+    ctx.globalAlpha = 0.85;
+    ctx.beginPath();
+    ctx.moveTo(8, 0);
+    ctx.lineTo(-6, -6);
+    ctx.lineTo(-6, 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+function drawBoat(ctx: CanvasRenderingContext2D, race: Race, s: RaceState, p: Vec, scale: number, crewColor: string): void {
   const d = s.diag;
   const cls = race.setup.cls;
   // Exaggerate the boat when zoomed out so it stays visible.
@@ -295,7 +369,7 @@ function drawBoat(ctx: CanvasRenderingContext2D, race: Race, p: Vec, scale: numb
   // Sailor on the windward wing.
   const awa = d?.awa ?? 0;
   const windSide = awa >= 0 ? 1 : -1; // + = wind from starboard
-  ctx.fillStyle = '#ff5a5f';
+  ctx.fillStyle = crewColor;
   ctx.beginPath();
   ctx.arc(windSide * 0.85 * k, 0.55 * k, 0.22 * k, 0, Math.PI * 2);
   ctx.fill();
@@ -371,8 +445,15 @@ function drawMinimap(ctx: CanvasRenderingContext2D, race: Race, trail: Trail, W:
     }
     ctx.stroke();
   }
+  for (const r of race.rivals) {
+    const rp = m(r.state.pos);
+    ctx.fillStyle = r.color;
+    ctx.beginPath();
+    ctx.arc(rp.x, rp.y, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
   const bp = m(race.state.pos);
-  ctx.fillStyle = '#ff5a5f';
+  ctx.fillStyle = PLAYER_COLOR;
   ctx.beginPath();
   ctx.arc(bp.x, bp.y, 3, 0, Math.PI * 2);
   ctx.fill();

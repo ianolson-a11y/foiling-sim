@@ -33,6 +33,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .hud-top { top: 10px; left: 50%; transform: translateX(-50%); text-align: center; min-width: 220px; }
 .clock { font-size: 28px; font-weight: 700; }
 .clock.pre { color: #ffd23f; }
+.place { font-weight: 600; margin-top: 2px; }
 .flag { margin-top: 6px; padding: 2px 8px; border-radius: 4px; background: rgba(255,255,255,0.15); }
 .flag.warn { background: #c0392b; }
 .warn-text { color: #ff8a7a; }
@@ -47,6 +48,13 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .ride-bar { position: relative; width: 14px; height: 70px; background: rgba(255,255,255,0.12); border-radius: 3px; overflow: hidden; }
 .ride-fill { position: absolute; bottom: 0; left: 0; right: 0; background: #4fb3e8; }
 .ride-target { position: absolute; left: -2px; right: -2px; height: 2px; background: #ffd23f; }
+.hud-standings { top: 380px; left: 10px; width: 175px; font-size: 13px; }
+.hud .me, .standings .me { color: #ffb3b5; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; vertical-align: 0; }
+.standings { margin: 12px auto 8px; min-width: 240px; text-align: left; font-variant-numeric: tabular-nums; }
+.standings .row { display: flex; justify-content: space-between; gap: 18px; padding: 3px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.08); }
+.skill-blurb { min-height: 2.8em; }
 .hud-debug { bottom: 180px; right: 10px; width: 230px; font-size: 12px; }
 
 .panel { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(5,25,40,0.92);
@@ -70,6 +78,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   .hud-right { top: 44px; right: 8px; width: calc(50% - 12px); }
   .hud-top { top: auto; bottom: 108px; min-width: 0; }
   .hud-debug, .hud .hide-narrow { display: none; }
+  .hud-standings { top: auto; bottom: 175px; left: 8px; width: 150px; font-size: 11px; }
   .big { font-size: 24px; }
   .clock { font-size: 20px; }
   .ride-bar { height: 44px; }

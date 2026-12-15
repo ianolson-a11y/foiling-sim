@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p .",
     "test": "vitest run",
-    "polar": "vitest run tests/polar.report.test.ts --silent=false"
+    "polar": "vitest run tests/polar.report.test.ts --silent=false",
+    "fleet": "vitest run tests/fleet.report.test.ts --silent=false --mode fleet"
   },
   "dependencies": {
     "react": "^19.3.1",

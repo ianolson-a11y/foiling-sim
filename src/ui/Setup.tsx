@@ -2,6 +2,10 @@ import { useState } from 'react';
 import { CLASSES, VENUES } from '../data';
 import type { RaceSetup } from '../sim/race';
 import { seedFromString } from '../sim/rng';
+import { SKILL_LEVELS, SKILLS } from '../sim/bot';
+import type { SkillLevel } from '../sim/bot';
+
+const FLEET_SIZES = [1, 2, 3, 4, 5];
 
 const LATER_CLASSES = ['AC40', 'AC75', 'SailGP F50', 'Nacra 17', 'WASZP', 'iQFOiL'];
 
@@ -10,11 +14,13 @@ export function Setup({ onStart }: { onStart: (s: RaceSetup) => void }) {
   const venue = VENUES[0]!;
   const [tws, setTws] = useState(venue.wind.defaultTwsKn);
   const [seedText, setSeedText] = useState('garda-1');
+  const [rivals, setRivals] = useState(3);
+  const [skill, setSkill] = useState<SkillLevel>('national');
 
   return (
     <div className="setup">
       <h1>Foiling race simulator</h1>
-      <p className="dim">Week 1 prototype: one class, one venue, steady wind, one windward-leeward lap.</p>
+      <p className="dim">Prototype: one class, one venue, steady wind, one windward-leeward lap against game-sailed rivals.</p>
 
       <label>Class</label>
       <div className="choices">
@@ -46,13 +52,34 @@ export function Setup({ onStart }: { onStart: (s: RaceSetup) => void }) {
         onChange={(e) => setTws(Number(e.target.value))}
       />
 
+      <label>Rivals</label>
+      <div className="choices">
+        {FLEET_SIZES.map((n) => (
+          <button key={n} className={`choice ${n === rivals ? 'active' : ''}`} onClick={() => setRivals(n)}>
+            {n}
+          </button>
+        ))}
+      </div>
+
+      <label>Rival skill</label>
+      <div className="choices">
+        {SKILL_LEVELS.map((k) => (
+          <button key={k} className={`choice ${k === skill ? 'active' : ''}`} onClick={() => setSkill(k)}>
+            {SKILLS[k].label}
+          </button>
+        ))}
+      </div>
+      <p className="dim small skill-blurb">{SKILLS[skill].blurb}</p>
+
       <label>Seed</label>
       <input className="seed" value={seedText} onChange={(e) => setSeedText(e.target.value)} />
       <p className="dim small">Same seed and inputs give the same race.</p>
 
       <button
         className="start"
-        onClick={() => onStart({ cls, venue, twsKn: tws, seed: seedFromString(seedText) })}
+        onClick={() =>
+          onStart({ cls, venue, twsKn: tws, seed: seedFromString(seedText), fleet: { count: rivals, skill } })
+        }
       >
         Go to the start
       </button>
@@ -73,7 +100,9 @@ export function Setup({ onStart }: { onStart: (s: RaceSetup) => void }) {
         </table>
         <p className="dim small">
           The race: 60 s countdown, cross the line upwards after the gun, round the windward mark leaving it to port,
-          finish downwind through the start line. Laylines are drawn from the boat's own polar.
+          finish downwind through the start line. Laylines are drawn from the boat's own polar. Rivals sail
+          the same boat under the same physics and rules; skill changes their starts, angles, layline calls and
+          trim, not their boat speed. Boats pass through each other: there are no collisions or right-of-way rules yet.
         </p>
       </div>
     </div>
