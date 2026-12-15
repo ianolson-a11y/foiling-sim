@@ -1,0 +1,89 @@
+{
+  "id": "moth",
+  "name": "International Moth",
+  "status": "prototype tuning, every number below needs checking against published data",
+  "sources": {
+    "hull.lengthM": "Class rule maximum hull length 3355 mm (International Moth class rules). Confidence: high.",
+    "sail.areaM2": "Class rule maximum sail area 8.25 m2. Confidence: high.",
+    "mass.boatKg": "Typical rigged modern foiling Moth, about 30 kg. Estimate from builder and press reports, not measured. Confidence: medium.",
+    "mass.crewKg": "Assumed 75 kg sailor. Placeholder.",
+    "foils": "Main foil span about 1.0 m and area about 0.11 m2, rudder elevator about 0.7 m span and 0.04 m2. Ballpark from photos and builder descriptions. Confidence: low, hand-tune.",
+    "foils.strutLengthM": "About 1.0 m usable strut below the hull. Confidence: low.",
+    "flightControl": "Wand and flap gearing expressed as lift coefficient per metre of ride-height error. Invented starting value, hand-tune for feel.",
+    "stability": "Righting moment from a 75 kg sailor hiking at about 1.4 m plus windward heel. Estimate. Confidence: low, this sets the upwind power cap.",
+    "sail.coeffTable": "Generic soft-sail lift and drag curve shape, scaled for a fully battened deck-sweeper. Not class-specific. Confidence: low.",
+    "hull.residuaryTable": "Generic light dinghy residuary resistance over weight against Froude number. Confidence: low, only matters below takeoff.",
+    "targets": "Boat speed bands from widely reported Moth performance: takeoff in roughly 6 to 8 kn of true wind, upwind boat speed in the low to mid teens in 10 to 15 kn, downwind high teens to mid twenties. Reported figures vary by boat and sailor; treat as loose bands, not a VPP."
+  },
+  "mass": { "boatKg": 30, "crewKg": 75 },
+  "hull": {
+    "lengthM": 3.355,
+    "waterplaneAreaM2": 0.9,
+    "depthM": 0.35,
+    "wettedAreaM2": 1.1,
+    "frictionCd": 0.0045,
+    "heaveDampingNsPerM": 900,
+    "residuaryTable": [[0, 0], [0.2, 0.004], [0.35, 0.02], [0.5, 0.055], [0.7, 0.065], [1.0, 0.055], [1.5, 0.045]]
+  },
+  "sail": {
+    "areaM2": 8.25,
+    "boomMinDeg": 2,
+    "boomMaxDeg": 85,
+    "coeffTable": [
+      [0, 0.0, 0.04],
+      [5, 0.55, 0.05],
+      [10, 1.0, 0.07],
+      [15, 1.3, 0.1],
+      [20, 1.45, 0.15],
+      [25, 1.4, 0.24],
+      [35, 1.2, 0.45],
+      [50, 1.0, 0.75],
+      [70, 0.65, 1.05],
+      [90, 0.1, 1.2],
+      [120, -0.5, 1.0],
+      [180, 0.0, 0.1]
+    ]
+  },
+  "windage": { "cdaM2": 0.3 },
+  "stability": { "rightingMomentNm": 1150, "heelingArmM": 2.5 },
+  "foils": {
+    "mainAreaM2": 0.11,
+    "mainSpanM": 1.0,
+    "rudderAreaM2": 0.04,
+    "rudderSpanM": 0.7,
+    "spanEfficiency": 0.85,
+    "profileCd0": 0.0075,
+    "profileK": 0.012,
+    "liftSlopePerRad": 5.0,
+    "clMin": -0.15,
+    "clMax": 0.95,
+    "strutLengthM": 1.0,
+    "strutChordM": 0.12,
+    "strutCd": 0.012,
+    "sprayCdAM2": 0.0002,
+    "sideSpanEfficiency": 0.7,
+    "breachMarginM": 0.12
+  },
+  "flightControl": {
+    "clNeutral": 0.35,
+    "gainPerM": 1.6,
+    "flapResponseS": 0.08,
+    "rideHeightMinM": 0.3,
+    "rideHeightMaxM": 0.85,
+    "rideHeightDefaultM": 0.6
+  },
+  "steering": {
+    "maxYawRateDegS": 38,
+    "minYawRateDegS": 8,
+    "minTurnRadiusM": 6,
+    "rudderResponseS": 0.2,
+    "turnDragFactor": 0.12
+  },
+  "targets": {
+    "takeoffTwsKn": [5.5, 8.5],
+    "polar": [
+      { "twsKn": 10, "upwindBspKn": [10, 16], "downwindBspKn": [14, 24] },
+      { "twsKn": 15, "upwindBspKn": [12, 19], "downwindBspKn": [18, 30] }
+    ]
+  }
+}
