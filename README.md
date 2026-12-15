@@ -1,6 +1,6 @@
 # Foiling race simulator: week 1 prototype
 
-One class (International Moth), one venue (Lake Garda north, Ora thermal), steady wind, one windward-leeward lap, top-down view, keyboard and touch controls. Built to the week 1 scope in ARCHITECTURE.md and nothing beyond it.
+One class (International Moth), seven venues (Lake Garda north, Fremantle, Auckland, Sydney Harbour, Pensacola, Naples, Barcelona), steady wind, one windward-leeward lap, top-down view, keyboard and touch controls. Built to the week 1 scope in ARCHITECTURE.md and nothing beyond it.
 
 ```bash
 npm install
@@ -19,7 +19,7 @@ npm run build      # type-check + static build to dist/ (not deployed)
   - `race.ts`, `course.ts`: 60 s sequence, start line, OCS with return, port rounding of the windward mark, downwind finish through the start line, course bounds flag. The race holds the player's boat and one to five rivals; every boat runs through the same per-boat rules step. Boats still racing 240 s after the first finisher are DNF. `standings()` gives the live order.
   - `bot.ts`: game-sailed rivals. A bot sees only its own state, the course and the polar, and returns the same input a player does, so skill never changes boat speed. Five levels (club, state, national, international, Olympic) differ in start timing and time-on-distance judgement, per-board angle error, helm wobble, layline calls, trim lapses and relaunch patience. Rivals draw from their own seeded stream, so adding them never changes the player's race.
   - `schema.ts`: Zod schemas. Class and venue JSON files are validated at load.
-- `src/data/`: `classes/moth.json` and `venues/garda.json`, each carrying a `sources` block for its numbers.
+- `src/data/`: `classes/moth.json` and one file per venue in `venues/`, each carrying a `sources` block for its numbers. A venue sets water and air density, the wind direction and range, waves, course size and its own default seed (`fremantle-1` and so on), which the setup screen loads when you pick it. The new venues' wind and sea numbers are general sailing knowledge at low to medium confidence; their `sources` say which.
 - `src/render/canvas.ts`: Canvas 2D (PixiJS isn't needed at this scale). Wind-up view, laylines, a trail coloured by flight state, a shadow offset by ride height, and a minimap.
 - `src/ui/`: React setup screen (rival count and skill), HUD with your place and the fleet order, results table, force readout (press I), touch buttons.
 
@@ -31,7 +31,7 @@ npm run build      # type-check + static build to dist/ (not deployed)
 | ↑ ↓ or W S | Sheet in / ease (switches to manual trim) |
 | T | Toggle auto trim |
 | E / Q | Ride height up / down |
-| Z X, mouse wheel | Zoom |
+| Z X, + − buttons, mouse wheel | Zoom. On a touch screen, pinch. |
 | V | Course overview |
 | I | Force readout |
 | Space or P, R | Pause, restart |

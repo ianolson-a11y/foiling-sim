@@ -1,0 +1,26 @@
+{
+  "id": "sydney",
+  "name": "Sydney Harbour",
+  "defaultSeed": "sydney-1",
+  "sources": {
+    "location": "Sydney Harbour between Shark Island and Bradleys Head. Confidence: medium.",
+    "waterDensityKgM3": "Harbour sea water, 1024 kg/m3. Confidence: medium.",
+    "wind": "Summer north-easterly sea breeze, commonly 10 to 18 kn in the afternoon. General sailing knowledge, not checked against station data.",
+    "seaState": "Flat to short chop of roughly 0.2 to 0.4 m, plus ferry wash. Estimate. Confidence: low.",
+    "course": "Confined harbour, so short legs and a narrow course area. Choice for the sim, not an event course."
+  },
+  "location": { "lat": -33.85, "lon": 151.25 },
+  "waterDensityKgM3": 1024,
+  "airDensityKgM3": 1.19,
+  "wind": { "twdDeg": 45, "twsRangeKn": [7, 20], "defaultTwsKn": 14 },
+  "seaState": { "waveHeightM": 0.3, "wavePeriodS": 2.5 },
+  "course": {
+    "legLengthM": 600,
+    "startLineLengthM": 140,
+    "boundsHalfWidthM": 350,
+    "boundsBelowStartM": 260,
+    "boundsAboveWindwardM": 150,
+    "markRadiusM": 2,
+    "startSequenceS": 60
+  }
+}

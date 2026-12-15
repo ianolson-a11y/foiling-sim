@@ -1,0 +1,26 @@
+{
+  "id": "auckland",
+  "name": "Auckland, Waitematā Harbour",
+  "defaultSeed": "auckland-1",
+  "sources": {
+    "location": "Inner Hauraki Gulf off the Waitematā Harbour entrance, New Zealand. Confidence: medium.",
+    "waterDensityKgM3": "Sea water, 1025 kg/m3. Confidence: high.",
+    "wind": "Prevailing south-westerly, shifty off the land, commonly 8 to 20 kn. General sailing knowledge, not checked against station data.",
+    "seaState": "Short harbour chop of roughly 0.3 to 0.5 m. Estimate. Confidence: low.",
+    "course": "Medium-sized course inside the gulf. Choice for the sim, not an event course."
+  },
+  "location": { "lat": -36.82, "lon": 174.82 },
+  "waterDensityKgM3": 1025,
+  "airDensityKgM3": 1.21,
+  "wind": { "twdDeg": 230, "twsRangeKn": [7, 22], "defaultTwsKn": 14 },
+  "seaState": { "waveHeightM": 0.4, "wavePeriodS": 3 },
+  "course": {
+    "legLengthM": 800,
+    "startLineLengthM": 160,
+    "boundsHalfWidthM": 600,
+    "boundsBelowStartM": 300,
+    "boundsAboveWindwardM": 200,
+    "markRadiusM": 2,
+    "startSequenceS": 60
+  }
+}

@@ -27,6 +27,10 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .topbar { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; }
 .topbar button { background: rgba(0,0,0,0.35); padding: 4px 10px; font-size: 13px; }
 
+.zoom-buttons { position: absolute; right: 10px; top: 280px; display: none; flex-direction: column; gap: 6px; }
+.zoom-buttons button { width: 44px; height: 44px; padding: 0; font-size: 22px; line-height: 1; background: rgba(0,0,0,0.35); }
+/* Mouse and trackpad: buttons. Touch screens pinch instead. */
+@media (hover: hover) and (pointer: fine) { .zoom-buttons { display: flex; } }
 .hud { position: absolute; background: rgba(0,0,0,0.38); border-radius: 8px; padding: 10px 12px;
   backdrop-filter: blur(3px); pointer-events: none; font-variant-numeric: tabular-nums; }
 .hud .row { display: flex; justify-content: space-between; gap: 14px; }

@@ -11,6 +11,18 @@ export interface Camera {
   /** Pixels per metre. */
   zoom: number;
   overview: boolean;
+  /** Scale actually drawn last frame (differs from zoom in overview). Written by draw. */
+  shownScale?: number;
+}
+
+export const ZOOM_MIN = 0.3;
+export const ZOOM_MAX = 20;
+
+/** Zoom by a factor from what is on screen now; leaves the course overview if it is showing. */
+export function zoomCamera(cam: Camera, factor: number): void {
+  const from = cam.overview ? (cam.shownScale ?? cam.zoom) : cam.zoom;
+  cam.overview = false;
+  cam.zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, from * factor));
 }
 
 export interface TrailPoint extends Vec {
@@ -87,6 +99,7 @@ export function draw(ctx: CanvasRenderingContext2D, race: Race, cam: Camera, tra
     cx += Math.sin(hdgC) * ahead;
     cy += Math.cos(hdgC) * ahead;
   }
+  cam.shownScale = scale;
   const toS = (p: Vec): Vec => ({ x: W / 2 + (p.x - cx) * scale, y: H / 2 - (p.y - cy) * scale });
 
   // Water.

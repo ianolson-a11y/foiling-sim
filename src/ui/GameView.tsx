@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import type { WheelEvent } from 'react';
+import type { PointerEvent, WheelEvent } from 'react';
 import type { RaceSetup, Race, Standing } from '../sim/race';
 import { createRace, stepRace, raceOver, standings, SIM_DT } from '../sim/race';
-import { draw, createTrail, updateTrail } from '../render/canvas';
+import { draw, createTrail, updateTrail, zoomCamera } from '../render/canvas';
 import type { Camera, Trail } from '../render/canvas';
 import { createControls, toBoatInput, KEYMAP } from './input';
 import { hudModel } from './hudModel';
@@ -14,6 +14,7 @@ import { TouchControls } from './TouchControls';
 
 const MAX_STEPS_PER_FRAME = 12;
 const HUD_INTERVAL_MS = 100;
+const ZOOM_STEP = 1.25;
 
 export function GameView({ setup, onExit }: { setup: RaceSetup; onExit: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -119,8 +120,8 @@ export function GameView({ setup, onExit }: { setup: RaceSetup; onExit: () => vo
             setPaused(pausedRef.current);
           }
           if (action === 'restart') setRunId((r) => r + 1);
-          if (action === 'zoomIn') camRef.current.zoom = Math.min(20, camRef.current.zoom * 1.25);
-          if (action === 'zoomOut') camRef.current.zoom = Math.max(0.3, camRef.current.zoom / 1.25);
+          if (action === 'zoomIn') zoomCamera(camRef.current, ZOOM_STEP);
+          if (action === 'zoomOut') zoomCamera(camRef.current, 1 / ZOOM_STEP);
           if (action === 'overview') camRef.current.overview = !camRef.current.overview;
           if (action === 'debug') setDebug((v) => !v);
       }
@@ -138,14 +139,55 @@ export function GameView({ setup, onExit }: { setup: RaceSetup; onExit: () => vo
     };
   }, [controls]);
 
-  const onWheel = (e: WheelEvent) => {
-    const c = camRef.current;
-    c.zoom = Math.max(0.3, Math.min(20, c.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1)));
+  const onWheel = (e: WheelEvent) => zoomCamera(camRef.current, e.deltaY < 0 ? 1.1 : 1 / 1.1);
+
+  // Pinch to zoom: track touch points on the canvas; two fingers scale by their spread.
+  const touches = useRef(new Map<number, { x: number; y: number }>()).current;
+  const pinch = useRef<{ dist: number } | null>(null);
+  const spread = () => {
+    const [a, b] = [...touches.values()];
+    return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
+  };
+  const onPointerDown = (e: PointerEvent) => {
+    if (e.pointerType !== 'touch') return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (touches.size === 2) pinch.current = { dist: spread() };
+  };
+  const onPointerMove = (e: PointerEvent) => {
+    if (!touches.has(e.pointerId)) return;
+    touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const p = pinch.current;
+    if (!p || touches.size !== 2) return;
+    const d = spread();
+    if (p.dist > 10 && d > 10) {
+      zoomCamera(camRef.current, d / p.dist);
+      p.dist = d;
+    }
+  };
+  const onPointerEnd = (e: PointerEvent) => {
+    touches.delete(e.pointerId);
+    if (touches.size < 2) pinch.current = null;
   };
 
   return (
     <div className="game" onWheel={onWheel}>
-      <canvas ref={canvasRef} className="view" />
+      <canvas
+        ref={canvasRef}
+        className="view"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerEnd}
+        onPointerCancel={onPointerEnd}
+      />
+      <div className="zoom-buttons">
+        <button aria-label="Zoom in" title="Zoom in (Z)" onClick={() => zoomCamera(camRef.current, ZOOM_STEP)}>
+          +
+        </button>
+        <button aria-label="Zoom out" title="Zoom out (X)" onClick={() => zoomCamera(camRef.current, 1 / ZOOM_STEP)}>
+          −
+        </button>
+      </div>
       {!hud && <div className="loading">Computing the polar for {setup.twsKn} kn…</div>}
       {hud && <Hud m={hud} debug={debug} paused={paused} place={placeText(table)} />}
       <div className="topbar">

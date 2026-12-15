@@ -1,6 +1,7 @@
 {
   "id": "garda-north",
   "name": "Lake Garda, north (Malcesine to Torbole)",
+  "defaultSeed": "garda-1",
   "sources": {
     "location": "Approximate race area off Malcesine. Confidence: medium.",
     "waterDensityKgM3": "Fresh water lake, 1000 kg/m3. Confidence: high.",
@@ -10,7 +11,7 @@
   "location": { "lat": 45.77, "lon": 10.81 },
   "waterDensityKgM3": 1000,
   "airDensityKgM3": 1.2,
-  "wind": { "twdDeg": 195, "twsRangeKn": [6, 22], "defaultTwsKn": 14 },
+  "wind": { "twdDeg": 195, "twsRangeKn": [7, 22], "defaultTwsKn": 14 },
   "seaState": { "waveHeightM": 0.25, "wavePeriodS": 2.4 },
   "course": {
     "legLengthM": 800,

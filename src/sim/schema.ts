@@ -89,6 +89,8 @@ export const ClassSchema = z.object({
 export const VenueSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
+  /** Seed text the setup screen offers for this venue; each venue gets its own sequence. */
+  defaultSeed: z.string().min(1),
   sources: z.record(z.string(), z.string()),
   location: z.object({ lat: z.number().min(-90).max(90), lon: z.number().min(-180).max(180) }),
   waterDensityKgM3: z.number().min(990).max(1035),

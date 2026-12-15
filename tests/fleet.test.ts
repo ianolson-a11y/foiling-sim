@@ -5,6 +5,7 @@ import type { Race } from '../src/sim/race';
 import { SKILL_LEVELS } from '../src/sim/bot';
 import { NO_INPUT } from '../src/sim/physics';
 import { autopilot } from './autopilot';
+import { seedFromString } from '../src/sim/rng';
 
 const cls = CLASSES[0]!;
 const venue = VENUES[0]!;
@@ -38,6 +39,25 @@ describe('fleet', () => {
       for (const skill of SKILL_LEVELS) {
         const race = botsOnly(createRace({ cls, venue, twsKn, seed: 21, fleet: { count: 2, skill } }));
         for (const r of race.rivals) expect(r.state.finishTime, `${skill} ${r.name}`).not.toBeNull();
+      }
+    }, 120000);
+  }
+
+  for (const v of VENUES.slice(1)) {
+    it(`${v.name}: the test helm, a club and an Olympic bot get round at both ends of the wind range`, () => {
+      for (const twsKn of v.wind.twsRangeKn) {
+        const seed = seedFromString(v.defaultSeed);
+        const race = createRace({ cls, venue: v, twsKn, seed, fleet: { count: 1, skill: 'club' } });
+        const pro = createRace({ cls, venue: v, twsKn, seed, fleet: { count: 1, skill: 'olympic' } });
+        for (let i = 0; i < 60 * 900 && !(raceOver(race) && raceOver(pro)); i++) {
+          stepRace(race, autopilot(race));
+          stepRace(pro, NO_INPUT);
+        }
+        expect(race.state.finishTime, `${twsKn} kn test helm`).not.toBeNull();
+        // A club bot in light air may fall outside the time limit, but it must be round the top mark.
+        const club = race.rivals[0]!.state;
+        expect(club.finishTime !== null || club.leg === 1, `${twsKn} kn club`).toBe(true);
+        expect(pro.rivals[0]!.state.finishTime, `${twsKn} kn olympic`).not.toBeNull();
       }
     }, 120000);
   }

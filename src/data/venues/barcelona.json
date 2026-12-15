@@ -1,0 +1,27 @@
+{
+  "id": "barcelona",
+  "name": "Barcelona, Port Vell offshore",
+  "defaultSeed": "barcelona-1",
+  "sources": {
+    "location": "Off the Barcelona beaches between Port Vell and Port Olímpic, Spain. Confidence: medium.",
+    "waterDensityKgM3": "Mediterranean sea water, about 1028 kg/m3. Confidence: medium.",
+    "wind": "Summer south to south-westerly thermal, commonly 8 to 16 kn. General sailing knowledge, not checked against station data.",
+    "seaState": "Long, leftover Mediterranean swell under the breeze, roughly 0.4 to 0.8 m. The sim aligns waves with the wind, so the cross swell is not modelled. Estimate. Confidence: low.",
+    "airDensityKgM3": "Warm summer air, about 1.18 kg/m3. Estimate.",
+    "course": "Open water off the beaches, a long course. Choice for the sim, not an event course."
+  },
+  "location": { "lat": 41.38, "lon": 2.21 },
+  "waterDensityKgM3": 1028,
+  "airDensityKgM3": 1.18,
+  "wind": { "twdDeg": 200, "twsRangeKn": [7, 18], "defaultTwsKn": 12 },
+  "seaState": { "waveHeightM": 0.6, "wavePeriodS": 6 },
+  "course": {
+    "legLengthM": 900,
+    "startLineLengthM": 170,
+    "boundsHalfWidthM": 650,
+    "boundsBelowStartM": 300,
+    "boundsAboveWindwardM": 200,
+    "markRadiusM": 2,
+    "startSequenceS": 60
+  }
+}

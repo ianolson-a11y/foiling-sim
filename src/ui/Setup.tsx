@@ -7,20 +7,33 @@ import type { SkillLevel } from '../sim/bot';
 
 const FLEET_SIZES = [1, 2, 3, 4, 5];
 
+function waterKind(rho: number): string {
+  if (rho < 1005) return 'Fresh water';
+  if (rho < 1020) return 'Brackish water';
+  return 'Salt water';
+}
+
 const LATER_CLASSES = ['AC40', 'AC75', 'SailGP F50', 'Nacra 17', 'WASZP', 'iQFOiL'];
 
 export function Setup({ onStart }: { onStart: (s: RaceSetup) => void }) {
   const cls = CLASSES[0]!;
-  const venue = VENUES[0]!;
+  const [venueId, setVenueId] = useState(VENUES[0]!.id);
+  const venue = VENUES.find((v) => v.id === venueId) ?? VENUES[0]!;
   const [tws, setTws] = useState(venue.wind.defaultTwsKn);
-  const [seedText, setSeedText] = useState('garda-1');
+  const [seedText, setSeedText] = useState(venue.defaultSeed);
+  const pickVenue = (id: string) => {
+    const v = VENUES.find((x) => x.id === id)!;
+    setVenueId(id);
+    setTws(v.wind.defaultTwsKn);
+    setSeedText(v.defaultSeed);
+  };
   const [rivals, setRivals] = useState(3);
   const [skill, setSkill] = useState<SkillLevel>('national');
 
   return (
     <div className="setup">
       <h1>Foiling race simulator</h1>
-      <p className="dim">Prototype: one class, one venue, steady wind, one windward-leeward lap against game-sailed rivals.</p>
+      <p className="dim">Prototype: one class, seven venues, steady wind, one windward-leeward lap against game-sailed rivals.</p>
 
       <label>Class</label>
       <div className="choices">
@@ -34,10 +47,16 @@ export function Setup({ onStart }: { onStart: (s: RaceSetup) => void }) {
 
       <label>Venue</label>
       <div className="choices">
-        <button className="choice active">{venue.name}</button>
+        {VENUES.map((v) => (
+          <button key={v.id} className={`choice ${v.id === venue.id ? 'active' : ''}`} onClick={() => pickVenue(v.id)}>
+            {v.name}
+          </button>
+        ))}
       </div>
       <p className="dim small">
-        Fresh water, wind from {venue.wind.twdDeg}°, chop about {venue.seaState.waveHeightM} m at {venue.wind.defaultTwsKn} kn.
+        {waterKind(venue.waterDensityKgM3)}, wind from {venue.wind.twdDeg}° ({venue.wind.twsRangeKn[0]} to{' '}
+        {venue.wind.twsRangeKn[1]} kn), waves about {venue.seaState.waveHeightM} m at {venue.wind.defaultTwsKn} kn,{' '}
+        {venue.course.legLengthM} m legs.
       </p>
 
       <label>
@@ -73,7 +92,10 @@ export function Setup({ onStart }: { onStart: (s: RaceSetup) => void }) {
 
       <label>Seed</label>
       <input className="seed" value={seedText} onChange={(e) => setSeedText(e.target.value)} />
-      <p className="dim small">Same seed and inputs give the same race.</p>
+      <p className="dim small">
+        Same seed and inputs give the same race. Each venue starts from its own seed sequence ({venue.defaultSeed}); change
+        the number for a new start draw.
+      </p>
 
       <button
         className="start"
@@ -92,7 +114,7 @@ export function Setup({ onStart }: { onStart: (s: RaceSetup) => void }) {
             <tr><td>↑ ↓ or W S</td><td>Sheet in / ease (switches to manual trim)</td></tr>
             <tr><td>T</td><td>Toggle auto trim</td></tr>
             <tr><td>E / Q</td><td>Ride height up / down (wand setting)</td></tr>
-            <tr><td>Z X or mouse wheel</td><td>Zoom</td></tr>
+            <tr><td>Z X, + − buttons, mouse wheel</td><td>Zoom (pinch on a touch screen)</td></tr>
             <tr><td>V</td><td>Course overview</td></tr>
             <tr><td>I</td><td>Force readout for tuning</td></tr>
             <tr><td>Space or P / R</td><td>Pause / restart</td></tr>

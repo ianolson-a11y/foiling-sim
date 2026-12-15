@@ -1,0 +1,27 @@
+{
+  "id": "naples",
+  "name": "Naples, Gulf of Naples",
+  "defaultSeed": "naples-1",
+  "sources": {
+    "location": "Gulf of Naples off the Via Caracciolo waterfront, Italy. Confidence: medium.",
+    "waterDensityKgM3": "Mediterranean sea water, saltier than open ocean, about 1028 kg/m3. Confidence: medium.",
+    "wind": "Summer south-westerly sea breeze, often light to moderate at 6 to 16 kn. General sailing knowledge, not checked against station data.",
+    "seaState": "Light chop of roughly 0.2 to 0.4 m. Estimate. Confidence: low.",
+    "airDensityKgM3": "Warm summer air, about 1.17 kg/m3. Estimate.",
+    "course": "Medium-sized course close to shore. Choice for the sim, not an event course."
+  },
+  "location": { "lat": 40.83, "lon": 14.23 },
+  "waterDensityKgM3": 1028,
+  "airDensityKgM3": 1.17,
+  "wind": { "twdDeg": 240, "twsRangeKn": [7, 18], "defaultTwsKn": 11 },
+  "seaState": { "waveHeightM": 0.3, "wavePeriodS": 3 },
+  "course": {
+    "legLengthM": 800,
+    "startLineLengthM": 160,
+    "boundsHalfWidthM": 600,
+    "boundsBelowStartM": 300,
+    "boundsAboveWindwardM": 200,
+    "markRadiusM": 2,
+    "startSequenceS": 60
+  }
+}

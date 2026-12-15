@@ -1,0 +1,27 @@
+{
+  "id": "pensacola",
+  "name": "Pensacola Bay",
+  "defaultSeed": "pensacola-1",
+  "sources": {
+    "location": "Pensacola Bay, Florida, off the city waterfront. Confidence: medium.",
+    "waterDensityKgM3": "Brackish bay water, about 1015 kg/m3. Estimate. Confidence: low.",
+    "wind": "Afternoon southerly sea breeze off the Gulf of Mexico, commonly 8 to 16 kn. General sailing knowledge, not checked against station data.",
+    "seaState": "Short bay chop of roughly 0.2 to 0.4 m. Estimate. Confidence: low.",
+    "airDensityKgM3": "Warm humid air, about 1.16 kg/m3. Estimate.",
+    "course": "Medium-sized course in the bay. Choice for the sim, not an event course."
+  },
+  "location": { "lat": 30.38, "lon": -87.19 },
+  "waterDensityKgM3": 1015,
+  "airDensityKgM3": 1.16,
+  "wind": { "twdDeg": 185, "twsRangeKn": [7, 18], "defaultTwsKn": 12 },
+  "seaState": { "waveHeightM": 0.3, "wavePeriodS": 2.8 },
+  "course": {
+    "legLengthM": 800,
+    "startLineLengthM": 160,
+    "boundsHalfWidthM": 600,
+    "boundsBelowStartM": 300,
+    "boundsAboveWindwardM": 200,
+    "markRadiusM": 2,
+    "startSequenceS": 60
+  }
+}

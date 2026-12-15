@@ -190,6 +190,11 @@ function newBoard(bot: Bot, board: number, leg: number): void {
   bot.lapseTicks = 0;
 }
 
+/** How far out to either side the bot will sail before tacking back, metres. */
+function sideLimit(race: Race): number {
+  return Math.min(250, 0.6 * race.course.bounds.maxX);
+}
+
 /** Polar boat speed at a true wind angle, m/s. */
 function polarSpeed(race: Race, twaRad: number): number {
   const table = race.polar.points.map((q) => [q.twaDeg, q.bspKn] as [number, number]);
@@ -274,8 +279,9 @@ export function botInput(race: Race, s: RaceState, bot: Bot): BoatInput {
     } else {
       const b = bearingTo(wm.x + 20, wm.y - 10);
       const lay = up + bot.layErr;
-      if (onStarboard) want = b >= lay || p.x < -250 ? upA : -upA;
-      else want = b <= -lay || p.x > 250 ? -upA : upA;
+      const edge = sideLimit(race);
+      if (onStarboard) want = b >= lay || p.x < -edge ? upA : -upA;
+      else want = b <= -lay || p.x > edge ? -upA : upA;
     }
   } else {
     const downA = clamp(down + bot.angleErr, 100 * DEG, 175 * DEG);

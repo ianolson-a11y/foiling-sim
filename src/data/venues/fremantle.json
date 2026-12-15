@@ -1,0 +1,26 @@
+{
+  "id": "fremantle",
+  "name": "Fremantle, Gage Roads",
+  "defaultSeed": "fremantle-1",
+  "sources": {
+    "location": "Gage Roads off Fremantle, Western Australia, the 1987 America's Cup area. Confidence: medium.",
+    "waterDensityKgM3": "Open Indian Ocean water, 1025 kg/m3. Confidence: high.",
+    "wind": "Afternoon south-westerly sea breeze (the Fremantle Doctor), commonly 15 to 25 kn in summer. General sailing knowledge, not checked against station data.",
+    "seaState": "Ocean swell with wind chop on top, roughly 0.6 to 1.2 m. Estimate. Confidence: low.",
+    "course": "Open water, so a longer course and a wide area. Choice for the sim, not an event course."
+  },
+  "location": { "lat": -32.05, "lon": 115.71 },
+  "waterDensityKgM3": 1025,
+  "airDensityKgM3": 1.19,
+  "wind": { "twdDeg": 225, "twsRangeKn": [10, 24], "defaultTwsKn": 18 },
+  "seaState": { "waveHeightM": 0.8, "wavePeriodS": 5 },
+  "course": {
+    "legLengthM": 1000,
+    "startLineLengthM": 180,
+    "boundsHalfWidthM": 700,
+    "boundsBelowStartM": 300,
+    "boundsAboveWindwardM": 250,
+    "markRadiusM": 2,
+    "startSequenceS": 60
+  }
+}
